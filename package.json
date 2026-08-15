@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Pi extensions: MCP client (.mcp.json → pi tools)",
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "license": "MIT",
   "pi": {
-    "extensions": ["./mcp/index.ts"]
+    "extensions": [
+      "./mcp/index.ts"
+    ]
   },
   "scripts": {
     "test": "node --test mcp/test/*.test.mjs"
@@ -16,6 +20,11 @@
     "@modelcontextprotocol/sdk": "^1.26.0"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2"
   }
 }

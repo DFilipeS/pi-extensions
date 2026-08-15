@@ -16,6 +16,7 @@ import {
   CONNECT_TIMEOUT_MS,
   CALL_TIMEOUT_MS,
   type ServerConfig,
+  type McpToolResult,
 } from "./lib.ts";
 
 type Ctx = { hasUI?: boolean; ui: { notify: (m: string, t: string) => void } };
@@ -34,7 +35,7 @@ export default function mcpExtension(pi: ExtensionAPI) {
   });
 
   pi.on("session_shutdown", async () => {
-    for (const s of servers.values()) s.client?.close().catch(() => {});
+    for (const s of servers.values()) s.client?.close().catch(() => { });
     servers.clear();
   });
 
@@ -47,12 +48,12 @@ export default function mcpExtension(pi: ExtensionAPI) {
         command: cfg.command,
         args: cfg.args ?? [],
         cwd,
-        env: cfg.env ? { ...process.env, ...cfg.env } : undefined,
+        env: cfg.env ? { ...process.env, ...cfg.env } as Record<string, string> : undefined,
       });
       await withTimeout(
         client.connect(transport),
         CONNECT_TIMEOUT_MS,
-        () => client.close().catch(() => {}),
+        () => client.close().catch(() => { }),
       );
       const { tools } = await client.listTools();
       for (const t of tools) registerMcpTool(name, t);
@@ -89,7 +90,7 @@ export default function mcpExtension(pi: ExtensionAPI) {
           undefined,
           { signal, timeout: CALL_TIMEOUT_MS },
         );
-        const mapped = mapToolResult(server, tool.name, result);
+        const mapped = mapToolResult(server, tool.name, result as McpToolResult);
         if (mapped.isError) {
           throw new Error(mapped.content[0]?.type === "text" ? mapped.content[0].text : `MCP tool ${tool.name} failed`);
         }

@@ -64,7 +64,7 @@ export function mapToolResult(
 ): {
   content: Array<
     | { type: "text"; text: string }
-    | { type: "image"; source: { type: "base64"; mediaType: string; data: string } }
+    | { type: "image"; data: string; mimeType: string }
   >;
   details: { server: string; tool: string; truncated: boolean };
   isError: boolean;
@@ -77,14 +77,15 @@ export function mapToolResult(
     .filter((c) => c.type === "image" && c.data)
     .map((c) => ({
       type: "image" as const,
-      source: { type: "base64" as const, mediaType: c.mimeType ?? "image/png", data: c.data! },
+      data: c.data!,
+      mimeType: c.mimeType ?? "image/png",
     }));
   const truncated = truncateHead(text, { maxLines: DEFAULT_MAX_LINES, maxBytes: DEFAULT_MAX_BYTES });
   // truncateHead drops a single line larger than maxBytes entirely; byte-cap it instead.
   let out = truncated.content;
   let didTruncate = truncated.truncated;
   if (truncated.firstLineExceedsLimit && text) {
-    const line = truncateLine(text, { maxBytes: DEFAULT_MAX_BYTES });
+    const line = truncateLine(text, DEFAULT_MAX_BYTES);
     out = line.text;
     didTruncate = line.wasTruncated;
   }

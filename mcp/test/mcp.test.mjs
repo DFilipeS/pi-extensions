@@ -80,8 +80,8 @@ test("mapToolResult: joins text blocks, maps images with default mime", () => {
   });
   assert.deepEqual(r.content, [
     { type: "text", text: "a\nb" },
-    { type: "image", source: { type: "base64", mediaType: "image/png", data: "abc" } },
-    { type: "image", source: { type: "base64", mediaType: "image/webp", data: "xyz" } },
+    { type: "image", data: "abc", mimeType: "image/png" },
+    { type: "image", data: "xyz", mimeType: "image/webp" },
   ]);
 });
 
