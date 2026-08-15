@@ -6,6 +6,9 @@
   "description": "Pi extensions: MCP client (.mcp.json → pi tools)",
   "keywords": ["pi-package"],
   "license": "MIT",
+  "pi": {
+    "extensions": ["./mcp/index.ts"]
+  },
   "scripts": {
     "test": "node mcp/test-connect.mjs"
   },
