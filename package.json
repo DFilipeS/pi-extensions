@@ -10,7 +10,7 @@
     "extensions": ["./mcp/index.ts"]
   },
   "scripts": {
-    "test": "node mcp/test-connect.mjs"
+    "test": "node --test mcp/test/*.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0"
