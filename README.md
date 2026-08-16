@@ -1,20 +1,14 @@
 # pi-extensions
 
-Personal [Pi Coding Agent](https://pi.dev) extensions, shared as a pi package (see `packages` in `~/.pi/agent/settings.json`).
+My personal collection of [Pi Coding Agent](https://pi.dev) extensions, shared as a pi package (see `packages` in `~/.pi/agent/settings.json`). They most likely are janky and incomplete, but they work well enough for me.
 
-## mcp
+## Install
 
-MCP client: reads `.mcp.json` from the project root, connects to each stdio MCP server at session start, and registers that server's tools as pi tools named `mcp__<server>__<tool>`.
+```sh
+pi install git:github.com/DFilipeS/pi-extensions
+```
 
-## session-renamer
-
-Gives sessions meaningful names via a small model call, so `/resume` shows "fix flaky auth test" instead of skill-invocation text.
-
-- **Auto-name** after the first user ↔ assistant exchange (only if the session is still unnamed).
-- `/renamer-settings` — toggle auto-naming, pick the naming model (fuzzy-searchable), or regenerate the name now. Config persists in `~/.pi/agent/session-renamer.json`; the model defaults to the session model.
-- Manual naming stays with pi's built-in `/name`.
-
-## Dev
+## Development
 
 ```sh
 npm test        # node --test, no pi runtime needed
@@ -22,3 +16,17 @@ npx tsc --noEmit
 ```
 
 Changes are picked up by `/reload` in a running pi (the package is loaded from this path).
+
+## Extensions
+
+### mcp
+
+MCP client: reads `.mcp.json` from the project root, connects to each stdio MCP server at session start, and registers that server's tools as pi tools named `mcp__<server>__<tool>`.
+
+### session-renamer
+
+Gives sessions meaningful names via a small model call, so `/resume` shows "fix flaky auth test" instead of skill-invocation text.
+
+- **Auto-name** after the first user ↔ assistant exchange (only if the session is still unnamed).
+- `/renamer-settings` — toggle auto-naming, pick the naming model (fuzzy-searchable), or regenerate the name now. Config persists in `~/.pi/agent/session-renamer.json`; the model defaults to the session model.
+- Manual naming stays with pi's built-in `/name`.
