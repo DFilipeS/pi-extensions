@@ -23,7 +23,7 @@ import {
   type McpToolResult,
 } from "./lib.ts";
 
-type Ctx = { hasUI?: boolean; ui: { notify: (m: string, t: string) => void } };
+type Ctx = { hasUI?: boolean; ui: { notify: (m: string, t: string) => void; setStatus: (k: string, t?: string) => void } };
 type ServerState = { client?: ReturnType<typeof createClient>; toolNames: string[]; status: string; error?: string };
 
 // Server stderr goes here instead of the TUI (SDK default is "inherit").
@@ -39,16 +39,42 @@ function stderrFd(): number {
 export default function mcpExtension(pi: ExtensionAPI) {
   const servers = new Map<string, ServerState>();
   const registered = new Set<string>();
+  let spinner: ReturnType<typeof setInterval> | undefined;
 
   pi.on("session_start", async (_event, ctx) => {
     const config = await loadConfig(ctx.cwd);
-    if (Object.keys(config).length === 0) return;
-    await Promise.allSettled(
-      Object.entries(config).map(([name, cfg]) => connectServer(name, cfg, ctx.cwd, ctx as unknown as Ctx)),
-    );
+    const entries = Object.entries(config);
+    if (entries.length === 0) return;
+    const c = ctx as unknown as Ctx;
+    // Connect in the background so session start (pi -c resume) isn't blocked;
+    // tools appear as each server comes up. Footer shows an animated spinner.
+    let pending = entries.map(([name]) => name);
+    const frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
+    let tick = 0;
+    const render = () =>
+      c.ui.setStatus(
+        "mcp",
+        pending.length ? `${frames[tick++ % frames.length]} mcp: connecting ${pending.join(", ")}` : undefined,
+      );
+    const timer = c.hasUI ? (spinner = setInterval(render, 80)) : undefined;
+    if (c.hasUI) render();
+    for (const [name, cfg] of entries) {
+      connectServer(name, cfg, ctx.cwd, c).finally(() => {
+        pending = pending.filter((n) => n !== name);
+        if (c.hasUI) {
+          if (pending.length === 0) {
+            clearInterval(timer);
+            spinner = undefined;
+          }
+          render();
+        }
+      });
+    }
   });
 
   pi.on("session_shutdown", async () => {
+    clearInterval(spinner);
+    spinner = undefined;
     for (const s of servers.values()) s.client?.close().catch(() => { });
     servers.clear();
   });
