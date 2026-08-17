@@ -6,6 +6,9 @@
  * mcp__<server>__<tool>.
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { getAgentDir } from "@earendil-works/pi-coding-agent";
+import { openSync } from "node:fs";
+import { join } from "node:path";
 import { Type } from "typebox";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import {
@@ -22,6 +25,16 @@ import {
 
 type Ctx = { hasUI?: boolean; ui: { notify: (m: string, t: string) => void } };
 type ServerState = { client?: ReturnType<typeof createClient>; toolNames: string[]; status: string; error?: string };
+
+// Server stderr goes here instead of the TUI (SDK default is "inherit").
+export const MCP_LOG_PATH = join(getAgentDir(), "mcp.log");
+let logFd: number | undefined;
+function stderrFd(): number {
+  if (logFd === undefined) {
+    logFd = openSync(MCP_LOG_PATH, "a");
+  }
+  return logFd;
+}
 
 export default function mcpExtension(pi: ExtensionAPI) {
   const servers = new Map<string, ServerState>();
@@ -50,6 +63,7 @@ export default function mcpExtension(pi: ExtensionAPI) {
         args: cfg.args ?? [],
         cwd,
         env: cfg.env ? { ...process.env, ...cfg.env } as Record<string, string> : undefined,
+        stderr: stderrFd(),
       });
       await withTimeout(
         client.connect(transport),
@@ -108,7 +122,8 @@ export default function mcpExtension(pi: ExtensionAPI) {
         const err = s.error ? ` — ${s.error}` : "";
         return `${n}: ${s.status}${tools}${err}`;
       });
-      ctx.ui.notify(lines.join("\n") || "No MCP servers configured (.mcp.json)", "info");
+      const body = lines.join("\n") || "No MCP servers configured (.mcp.json)";
+      ctx.ui.notify(`${body}\nserver logs: ${MCP_LOG_PATH}`, "info");
     },
   });
 }
