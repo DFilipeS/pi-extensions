@@ -1,6 +1,7 @@
 /**
  * MCP client extension for pi.
- * Reads .mcp.json from the project root, connects to each stdio MCP server
+ * Reads .mcp.json from the project root and ~/.pi/agent/.mcp.json (project
+ * wins on conflicts), connects to each stdio MCP server
  * at session_start, and registers that server's tools as pi tools named
  * mcp__<server>__<tool>.
  */

@@ -9,6 +9,7 @@ import {
   truncateLine,
   DEFAULT_MAX_BYTES,
   DEFAULT_MAX_LINES,
+  getAgentDir,
 } from "@earendil-works/pi-coding-agent";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -19,19 +20,28 @@ export type ServerConfig = { command: string; args?: string[]; env?: Record<stri
 export const CONNECT_TIMEOUT_MS = 10_000;
 export const CALL_TIMEOUT_MS = 120_000;
 
-/** Read .mcp.json from a directory. Missing file -> {}. Invalid JSON -> throws. */
-export async function loadConfig(cwd: string): Promise<Record<string, ServerConfig>> {
+/** Read .mcp.json from one directory. Missing file -> {}. Invalid JSON -> throws. */
+async function loadConfigFile(dir: string): Promise<Record<string, ServerConfig>> {
   let raw: string;
   try {
-    raw = await readFile(join(cwd, ".mcp.json"), "utf8");
+    raw = await readFile(join(dir, ".mcp.json"), "utf8");
   } catch {
     return {};
   }
   try {
     return JSON.parse(raw).mcpServers ?? {};
   } catch (e) {
-    throw new Error(`.mcp.json is not valid JSON: ${e}`);
+    throw new Error(`${join(dir, ".mcp.json")} is not valid JSON: ${e}`);
   }
+}
+
+/** Merge global (~/.pi/agent/.mcp.json) and project (.mcp.json) configs; project wins on name conflicts. */
+export async function loadConfig(
+  cwd: string,
+  globalDir: string = getAgentDir(),
+): Promise<Record<string, ServerConfig>> {
+  const [global, project] = await Promise.all([loadConfigFile(globalDir), loadConfigFile(cwd)]);
+  return { ...global, ...project };
 }
 
 /** MCP tool name -> pi tool name: mcp__<server>__<tool>, pi-legal characters only. */
