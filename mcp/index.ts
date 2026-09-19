@@ -1,21 +1,22 @@
 /**
  * MCP client extension for pi.
  * Reads .mcp.json from the project root and ~/.pi/agent/.mcp.json (project
- * wins on conflicts), connects to each stdio MCP server
- * at session_start, and registers that server's tools as pi tools named
- * mcp__<server>__<tool>.
+ * wins on conflicts), connects to each MCP server (stdio or remote
+ * streamable HTTP) at session_start, and registers that server's tools as pi
+ * tools named mcp__<server>__<tool>.
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { openSync } from "node:fs";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import {
   loadConfig,
   piToolName,
   mapToolResult,
   createClient,
+  createTransport,
+  connectRemote,
   withTimeout,
   CONNECT_TIMEOUT_MS,
   CALL_TIMEOUT_MS,
@@ -28,6 +29,8 @@ type ServerState = { client?: ReturnType<typeof createClient>; toolNames: string
 
 // Server stderr goes here instead of the TUI (SDK default is "inherit").
 export const MCP_LOG_PATH = join(getAgentDir(), "mcp.log");
+// OAuth credentials (tokens, client info) for remote servers, one file per server.
+export const MCP_OAUTH_DIR = join(getAgentDir(), "mcp-oauth");
 let logFd: number | undefined;
 function stderrFd(): number {
   if (logFd === undefined) {
@@ -84,18 +87,20 @@ export default function mcpExtension(pi: ExtensionAPI) {
     servers.set(name, state);
     try {
       const client = createClient(cwd);
-      const transport = new StdioClientTransport({
-        command: cfg.command,
-        args: cfg.args ?? [],
-        cwd,
-        env: cfg.env ? { ...process.env, ...cfg.env } as Record<string, string> : undefined,
-        stderr: stderrFd(),
-      });
-      await withTimeout(
-        client.connect(transport),
-        CONNECT_TIMEOUT_MS,
-        () => client.close().catch(() => { }),
-      );
+      if ("url" in cfg) {
+        await connectRemote(client, cfg, MCP_OAUTH_DIR, (url) =>
+          ctx?.hasUI
+            ? ctx.ui.notify(`mcp: ${name} — authorize in your browser (opened): ${url}`, "info")
+            : console.error(`mcp: ${name} — authorize at: ${url}`),
+        );
+      } else {
+        const transport = createTransport(cfg, { cwd, stderr: stderrFd() });
+        await withTimeout(
+          client.connect(transport),
+          CONNECT_TIMEOUT_MS,
+          () => client.close().catch(() => { }),
+        );
+      }
       const { tools } = await client.listTools();
       for (const t of tools) registerMcpTool(name, t);
       state.client = client;
