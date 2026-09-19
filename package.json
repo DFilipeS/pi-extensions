@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pi extensions: MCP client (.mcp.json → pi tools), session auto-renamer",
+  "description": "Pi extensions: MCP client, session auto-renamer, bash job tracker",
   "keywords": [
     "pi-package"
   ],
@@ -11,7 +11,8 @@
   "pi": {
     "extensions": [
       "./mcp/index.ts",
-      "./session-renamer/index.ts"
+      "./session-renamer/index.ts",
+      "./bash-jobs/index.ts"
     ]
   },
   "scripts": {
