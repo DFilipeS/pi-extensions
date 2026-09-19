@@ -1,6 +1,6 @@
 /**
  * MCP client extension for pi.
- * Reads .mcp.json from the project root and ~/.pi/agent/.mcp.json (project
+ * Reads mcp.json from the project root and ~/.pi/agent/mcp.json (project
  * wins on conflicts), connects to each MCP server (stdio or remote
  * streamable HTTP) at session_start, and registers that server's tools as pi
  * tools named mcp__<server>__<tool>.
@@ -153,7 +153,7 @@ export default function mcpExtension(pi: ExtensionAPI) {
         const err = s.error ? ` — ${s.error}` : "";
         return `${n}: ${s.status}${tools}${err}`;
       });
-      const body = lines.join("\n") || "No MCP servers configured (.mcp.json)";
+      const body = lines.join("\n") || "No MCP servers configured (mcp.json)";
       ctx.ui.notify(`${body}\nserver logs: ${MCP_LOG_PATH}`, "info");
     },
   });

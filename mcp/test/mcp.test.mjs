@@ -38,7 +38,7 @@ test("loadConfig: parses mcpServers", async () => {
   const dir = await mkdtemp(join(tmpdir(), "mcp-"));
   try {
     await writeFile(
-      join(dir, ".mcp.json"),
+      join(dir, "mcp.json"),
       JSON.stringify({ mcpServers: { dart: { command: "dart", args: ["mcp-server"] } } }),
     );
     assert.deepEqual(await loadConfig(dir, dir), {
@@ -52,7 +52,7 @@ test("loadConfig: parses mcpServers", async () => {
 test("loadConfig: invalid JSON throws", async () => {
   const dir = await mkdtemp(join(tmpdir(), "mcp-"));
   try {
-    await writeFile(join(dir, ".mcp.json"), "{nope");
+    await writeFile(join(dir, "mcp.json"), "{nope");
     await assert.rejects(loadConfig(dir, dir), /not valid JSON/);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -64,11 +64,11 @@ test("loadConfig: merges global + project, project wins", async () => {
   const global = await mkdtemp(join(tmpdir(), "mcp-g-"));
   try {
     await writeFile(
-      join(global, ".mcp.json"),
+      join(global, "mcp.json"),
       JSON.stringify({ mcpServers: { shared: { command: "global" }, onlyGlobal: { command: "g" } } }),
     );
     await writeFile(
-      join(dir, ".mcp.json"),
+      join(dir, "mcp.json"),
       JSON.stringify({ mcpServers: { shared: { command: "project" } } }),
     );
     assert.deepEqual(await loadConfig(dir, global), {

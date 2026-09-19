@@ -37,22 +37,22 @@ export const AUTH_TIMEOUT_MS = 5 * 60_000;
 // ponytail: fixed-ish port range for the OAuth loopback listener; only ~10 concurrent remote servers supported
 const LOOPBACK_PORTS = Array.from({ length: 10 }, (_, i) => 7827 + i);
 
-/** Read .mcp.json from one directory. Missing file -> {}. Invalid JSON -> throws. */
+/** Read mcp.json from one directory. Missing file -> {}. Invalid JSON -> throws. */
 async function loadConfigFile(dir: string): Promise<Record<string, ServerConfig>> {
   let raw: string;
   try {
-    raw = await readFile(join(dir, ".mcp.json"), "utf8");
+    raw = await readFile(join(dir, "mcp.json"), "utf8");
   } catch {
     return {};
   }
   try {
     return JSON.parse(raw).mcpServers ?? {};
   } catch (e) {
-    throw new Error(`${join(dir, ".mcp.json")} is not valid JSON: ${e}`);
+    throw new Error(`${join(dir, "mcp.json")} is not valid JSON: ${e}`);
   }
 }
 
-/** Merge global (~/.pi/agent/.mcp.json) and project (.mcp.json) configs; project wins on name conflicts. */
+/** Merge global (~/.pi/agent/mcp.json) and project (mcp.json) configs; project wins on name conflicts. */
 export async function loadConfig(
   cwd: string,
   globalDir: string = getAgentDir(),
