@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["mcp/**/*.ts", "session-renamer/**/*.ts", "bash-jobs/**/*.ts", "mcp/test/**/*.mjs"]
+  "include": ["session-renamer/**/*.ts", "bash-jobs/**/*.ts"]
 }

@@ -3,23 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pi extensions: MCP client, session auto-renamer, bash job tracker",
+  "description": "Pi extensions: session auto-renamer, bash job tracker",
   "keywords": [
     "pi-package"
   ],
   "license": "MIT",
   "pi": {
     "extensions": [
-      "./mcp/index.ts",
       "./session-renamer/index.ts",
       "./bash-jobs/index.ts"
     ]
   },
   "scripts": {
     "test": "node --test */test/*.test.mjs"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.26.0"
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",

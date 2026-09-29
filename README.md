@@ -19,10 +19,6 @@ Changes are picked up by `/reload` in a running pi (the package is loaded from t
 
 ## Extensions
 
-### mcp
-
-MCP client: reads `.mcp.json` from the project root, connects to each stdio MCP server at session start, and registers that server's tools as pi tools named `mcp__<server>__<tool>`.
-
 ### bash-jobs
 
 Shows agent (and `!`) bash that is still running — including leftovers from `cmd &` — in a widget above the editor. `/jobs` or `Ctrl+Shift+J` to pick one and kill it; `/jobs kill` kills all. Clean quit also kills them.

@@ -1,6 +1,6 @@
 # pi-extensions
 
-Pi extensions: MCP client, session auto-renamer, bash job tracker.
+Pi extensions: session auto-renamer, bash job tracker.
 
 ## Agent skills
 
